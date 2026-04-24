@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get it done, Akhil!</title>
+
+  <!--
+    DESIGN REFERENCES
+    ─────────────────
+    · Coral notebook cover: full-bleed color block, huge stacked Helvetica, slash separator
+    · Planner interior: cream ruled paper, "To Do" as large section heading, thin horizontal rules
+    · Desk calendar: enormous numerals as the dominant visual element
+    · Bold geometry: flat color, no gradients/shadows, high contrast
+  -->
+  <style>
+    :root {
+      --coral:       #DF7B69;
+      --coral-dark:  #C4604F;
+      --coral-pale:  #F5DDD8;
+      --cream:       #F0ECDF;
+      --cream-dark:  #E6E1D3;
+      --ink:         #111111;
+      --ink-mid:     #636058;
+      --ink-faint:   #B0A89C;
+      --rule:        #D6D0C3;
+
+      --rust:        #A83628;
+      --ochre:       #8A6C18;
+      --sage:        #365A28;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 580px;
+      margin: 0 auto;
+      padding-bottom: 5rem;
+    }
+
+    /* ══════════════════════════════════════════════
+       HEADER — the notebook cover
+       Full coral block, huge stacked type, slash motif
+    ══════════════════════════════════════════════ */
+    header {
+      background: var(--coral);
+      padding: 2.5rem 1rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Dark triangle cut into top-right corner — geometric accent from image 4 */
+    header::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 72px 72px 0;
+      border-color: transparent var(--coral-dark) transparent transparent;
+    }
+
+    header h1 {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: clamp(3.8rem, 14vw, 6.5rem);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .h1-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .title-slash {
+      display: block;
+      font-weight: 300;
+      font-size: 0.65em;
+      letter-spacing: 0;
+      line-height: 1.1;
+      margin-top: 0.05em;
+      opacity: 0.55;
+    }
+
+    .header-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 1.75rem;
+      padding-top: 0.85rem;
+      border-top: 1.5px solid rgba(0,0,0,0.22);
+    }
+
+    .header-foot .eyebrow {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.45);
+    }
+
+    .header-foot #date-display {
+      font-size: 0.8rem;
+      color: rgba(0,0,0,0.55);
+      margin-top: 0.2rem;
+    }
+
+    /* ══════════════════════════════════════════════
+       STATS — large numerals, like the desk calendar
+    ══════════════════════════════════════════════ */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 1.5rem 2rem 1.25rem;
+      border-bottom: 2px solid var(--ink);
+      gap: 0;
+    }
+
+    .stat-card {
+      padding-right: 1.5rem;
+    }
+
+    .stat-card + .stat-card {
+      padding-left: 1.5rem;
+      border-left: 1px solid var(--rule);
+    }
+
+    .stat-card .number {
+      font-size: 3.8rem;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .stat-card .label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--ink-mid);
+      margin-top: 0.3rem;
+    }
+
+    /* ══════════════════════════════════════════════
+       ADD FORM — notebook entry area
+       Underline-only inputs, no border boxes
+    ══════════════════════════════════════════════ */
+    .add-form {
+      padding: 1.5rem 2rem 1.25rem;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .add-form .row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.4rem 0;
+      border: none;
+      border-bottom: 1.5px solid var(--ink);
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.97rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]::placeholder { color: var(--ink-faint); }
+    input[type="text"]:focus { border-bottom-color: var(--coral); }
+
+    select {
+      padding: 0.4rem 0.6rem;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    button.add-btn {
+      padding: 0.45rem 1.4rem;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    button.add-btn:hover { background: var(--coral-dark); }
+
+    /* ══════════════════════════════════════════════
+       SECTION HEADER — "To Do" like the planner spread
+       Large heading + filter tabs in one row
+    ══════════════════════════════════════════════ */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 1.1rem 2rem 0.9rem;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .section-title {
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .filters {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .filter-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.15s;
+    }
+
+    .filter-btn:hover  { color: var(--ink); }
+    .filter-btn.active { color: var(--coral-dark); }
+
+    /* ══════════════════════════════════════════════
+       TASK LIST — ruled planner lines
+    ══════════════════════════════════════════════ */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 2rem 0.85rem 2.6rem;
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+      animation: fadeIn 0.18s ease;
+      transition: background 0.1s;
+    }
+
+    /* Colored priority dot — sits in the left margin like a page tab */
+    .task-item::before {
+      content: '';
+      position: absolute;
+      left: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .task-item[data-priority="high"]::before   { background: var(--rust); }
+    .task-item[data-priority="medium"]::before { background: var(--ochre); }
+    .task-item[data-priority="low"]::before    { background: var(--sage); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-5px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .task-item:hover { background: var(--cream-dark); }
+
+    .task-item.done { opacity: 0.42; }
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--ink-faint);
+    }
+
+    /* Square checkbox, CSS-drawn checkmark */
+    .task-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border: 1.5px solid var(--ink-faint);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .task-check:checked {
+      background: var(--coral);
+      border-color: var(--coral);
+    }
+
+    .task-check:checked::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 0px;
+      width: 5px;
+      height: 8px;
+      border: 1.5px solid white;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    /* Badge — just colored text, no box */
+    .badge {
+      font-size: 0.58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      flex-shrink: 0;
+    }
+
+    .badge-high   { color: var(--rust); }
+    .badge-medium { color: var(--ochre); }
+    .badge-low    { color: var(--sage); }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--rule);
+      font-size: 0.82rem;
+      padding: 0.2rem;
+      flex-shrink: 0;
+      font-family: inherit;
+      transition: color 0.15s;
+    }
+
+    .delete-btn:hover { color: var(--rust); }
+
+    /* Empty state — looks like empty ruled lines */
+    .empty-state {
+      padding: 0;
+    }
+
+    .empty-rule {
+      height: 42px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .empty-label {
+      padding: 1.25rem 2rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    /* Footer */
+    .footer-actions {
+      padding: 1rem 2rem 0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .clear-btn:hover { color: var(--rust); }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- HEADER: notebook cover -->
+    <header>
+      <h1>
+        <span class="h1-line">Get</span>
+        <span class="h1-line">Shit</span>
+        <span class="h1-line">Done,</span>
+        <span class="h1-line">Akhil!</span>
+        <span class="title-slash">/Do this stuff:</span>
+      </h1>
+      <div class="header-foot">
+        <div>
+          <div class="eyebrow">Today</div>
+          <div id="date-display"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- STATS: calendar-style large numerals -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="number" id="stat-total">0</div>
+        <div class="label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="stat-done">0</div>
+        <div class="label">Done</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="stat-left">0</div>
+        <div class="label">Left</div>
+      </div>
+    </div>
+
+    <!-- FORM: notebook entry -->
+    <div class="add-form">
+      <div class="row">
+        <input
+          type="text"
+          id="task-input"
+          placeholder="Write a task..."
+          maxlength="120"
+        />
+      </div>
+      <div class="row">
+        <select id="priority-select">
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+        <button class="add-btn" onclick="addTask()">Add Task</button>
+      </div>
+    </div>
+
+    <!-- SECTION HEADER: planner interior spread -->
+    <div class="section-header">
+      <div class="section-title">To Do</div>
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('active', this)">Active</button>
+        <button class="filter-btn" onclick="setFilter('done', this)">Done</button>
+      </div>
+    </div>
+
+    <!-- TASK LIST: ruled planner lines -->
+    <div class="task-list" id="task-list"></div>
+
+    <div class="footer-actions">
+      <button class="clear-btn" onclick="clearDone()">Clear completed</button>
+    </div>
+
+  </div>
+
+  <script>
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem('organizer-tasks') || '[]'); } catch(e) {}
+    let currentFilter = 'all';
+
+    function save() {
+      try { localStorage.setItem('organizer-tasks', JSON.stringify(tasks)); } catch(e) {}
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function addTask() {
+      const input = document.getElementById('task-input');
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+
+      const priority = document.getElementById('priority-select').value;
+      tasks.unshift({ id: uid(), text, priority, done: false, createdAt: Date.now() });
+      save();
+      render();
+      input.value = '';
+      input.focus();
+    }
+
+    function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) task.done = !task.done;
+      save();
+      render();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+      render();
+    }
+
+    function clearDone() {
+      tasks = tasks.filter(t => !t.done);
+      save();
+      render();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById('task-list');
+
+      const visible = tasks.filter(t => {
+        if (currentFilter === 'active') return !t.done;
+        if (currentFilter === 'done')   return t.done;
+        return true;
+      });
+
+      const total = tasks.length;
+      const done  = tasks.filter(t => t.done).length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-done').textContent  = done;
+      document.getElementById('stat-left').textContent  = total - done;
+
+      if (visible.length === 0) {
+        // Empty ruled lines — 6 blank rows then a label
+        const msg = currentFilter === 'done' ? 'Nothing completed yet' : 'Add a task above';
+        list.innerHTML =
+          '<div class="empty-state">' +
+          '<div class="empty-rule"></div>'.repeat(6) +
+          '<div class="empty-label">' + msg + '</div>' +
+          '</div>';
+        return;
+      }
+
+      list.innerHTML = visible.map(task => `
+        <div class="task-item ${task.done ? 'done' : ''}" data-priority="${task.priority}">
+          <input
+            type="checkbox"
+            class="task-check"
+            ${task.done ? 'checked' : ''}
+            onchange="toggleTask('${task.id}')"
+          />
+          <span class="task-text">${escapeHtml(task.text)}</span>
+          <span class="badge badge-${task.priority}">${task.priority}</span>
+          <button class="delete-btn" onclick="deleteTask('${task.id}')" title="Delete">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('task-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    const today = new Date();
+    document.getElementById('date-display').textContent =
+      today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    // Fit the h1 so the widest line exactly fills the header width.
+    // Measures actual rendered DOM elements — reliable across all fonts.
+    function fitHeaderText() {
+      const h1 = document.querySelector('header h1');
+      const header = document.querySelector('header');
+      const style = window.getComputedStyle(header);
+      const availWidth = header.clientWidth
+        - parseFloat(style.paddingLeft)
+        - parseFloat(style.paddingRight);
+
+      // Set a known baseline size, measure real rendered widths, then scale
+      h1.style.fontSize = '100px';
+      const lines = h1.querySelectorAll('.h1-line');
+      let maxWidth = 0;
+      lines.forEach(line => {
+        maxWidth = Math.max(maxWidth, line.getBoundingClientRect().width);
+      });
+      if (maxWidth === 0) return;
+
+      h1.style.fontSize = (100 * availWidth / maxWidth) + 'px';
+    }
+
+    fitHeaderText();
+    window.addEventListener('resize', fitHeaderText);
+
+    render();
+  </script>
+</body>
+</html>
